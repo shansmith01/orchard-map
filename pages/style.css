@@ -5,13 +5,13 @@
   --panel: #fff;
   --border: #dfe3d8;
   --accent: #2f6f3e;
-  --female: #3c9a4b;
+  --female: #2e8b3e;
   --male: #2f4fd0;
   --psa: #d03a2f;
   --new: #d98a1c;
   --pole: #3b3127;
-  --bay: #fbfcf8;
-  --bay-alt: #f1f4ea;
+  --bay: #ffffff;
+  --bay-alt: #f3f4f6;
   --selected: #f2b705;
   --danger: #b42318;
   font: 15px/1.45 system-ui, "Segoe UI", Roboto, sans-serif;
@@ -220,8 +220,8 @@ select {
 .canvas-wrap {
   position: relative;
   min-height: 0;
-  background-color: #eef1e8;
-  background-image: linear-gradient(#e3e8da 1px, transparent 1px), linear-gradient(90deg, #e3e8da 1px, transparent 1px);
+  background-color: #eceef1;
+  background-image: linear-gradient(#e0e3e7 1px, transparent 1px), linear-gradient(90deg, #e0e3e7 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
@@ -245,7 +245,7 @@ select {
 }
 
 .row-line {
-  stroke: #9aa58c;
+  stroke: #a3a9b0;
   stroke-width: 1.5;
   pointer-events: none;
 }
@@ -261,7 +261,7 @@ select {
 
 .bay {
   fill: var(--bay);
-  stroke: #9aa58c;
+  stroke: #a3a9b0;
   stroke-width: 1;
   cursor: pointer;
 }
@@ -281,7 +281,7 @@ select {
 }
 
 .bay-number {
-  fill: #b9c1ae;
+  fill: #b5bac1;
   text-anchor: middle;
   dominant-baseline: middle;
   pointer-events: none;
@@ -624,7 +624,7 @@ select {
 
 .sheet-bay {
   fill: var(--bay);
-  stroke: #9aa58c;
+  stroke: #a3a9b0;
   stroke-width: 0.15;
 }
 
@@ -633,7 +633,7 @@ select {
 }
 
 .sheet-bay-number {
-  fill: #a3ac97;
+  fill: #a4a9b0;
   text-anchor: middle;
   dominant-baseline: central;
 }

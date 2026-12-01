@@ -701,15 +701,15 @@ function Canvas({
                     <title>
                       {`${v.sex === "male" ? "Male" : "Female"} · ${STATUS_LABELS[v.status]}${v.note ? ` · ${v.note}` : ""}`}
                     </title>
-                    {selected && <circle className="vine-halo" cx={cx} cy={cy} r={0.75} />}
-                    <circle className="vine-dot" cx={cx} cy={cy} r={0.42} vectorEffect="non-scaling-stroke" />
-                    {v.status === "psa" && <circle className="psa-ring" cx={cx} cy={cy} r={0.62} />}
+                    {selected && <circle className="vine-halo" cx={cx} cy={cy} r={1.125} />}
+                    <circle className="vine-dot" cx={cx} cy={cy} r={0.63} vectorEffect="non-scaling-stroke" />
+                    {v.status === "psa" && <circle className="psa-ring" cx={cx} cy={cy} r={0.93} />}
                     {v.status === "dead" && (
-                      <path className="dead-x" d={`M${cx - 0.5} ${cy - 0.5}L${cx + 0.5} ${cy + 0.5}M${cx + 0.5} ${cy - 0.5}L${cx - 0.5} ${cy + 0.5}`} />
+                      <path className="dead-x" d={`M${cx - 0.75} ${cy - 0.75}L${cx + 0.75} ${cy + 0.75}M${cx + 0.75} ${cy - 0.75}L${cx - 0.75} ${cy + 0.75}`} />
                     )}
-                    {v.status === "new" && <circle className="new-ring" cx={cx} cy={cy} r={0.62} />}
+                    {v.status === "new" && <circle className="new-ring" cx={cx} cy={cy} r={0.93} />}
                     {v.status === "unknown" && (
-                      <text className="unknown-mark" x={cx + 0.55} y={cy - 0.35} fontSize={0.8}>
+                      <text className="unknown-mark" x={cx + 0.825} y={cy - 0.525} fontSize={1.2}>
                         ?
                       </text>
                     )}
