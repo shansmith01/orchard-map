@@ -22,6 +22,7 @@ import {
   type Vine,
 } from "../../lib/layout";
 import type { Props } from "./[id].server";
+import { NoteBadge } from "../../lib/NoteBadge";
 import "../style.css";
 
 type Tool = "select" | "female" | "male" | "erase";
@@ -715,6 +716,7 @@ function Canvas({
                         ?
                       </text>
                     )}
+                    {v.note.trim() && <NoteBadge cx={cx} cy={cy} r={0.63} />}
                   </g>
                 );
               }),

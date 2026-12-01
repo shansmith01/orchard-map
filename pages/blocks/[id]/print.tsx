@@ -1,4 +1,5 @@
 import { pairSpans, type Bay, type Layout, type Row, type Vine } from "../../../lib/layout";
+import { NoteBadge } from "../../../lib/NoteBadge";
 import type { Props } from "./print.server";
 import "../../style.css";
 
@@ -66,6 +67,16 @@ function paginate(layout: Layout) {
 export default function PrintBlock({ block, orchardName }: Props) {
   const layout = block.layout;
   const { sheets, xScale, yScale } = paginate(layout);
+  const notes = layout.rows.flatMap((row, rowIndex) =>
+    row.bays.flatMap((bay, bayIndex) =>
+      [...bay.vines].sort((a, b) => a.y - b.y).flatMap((vine, vineIndex) =>
+        vine.note.trim() ? [{ id: vine.id, row: row.name || `Row ${rowIndex + 1}`, bay: bayIndex + 1, vine: vineIndex + 1, note: vine.note }] : [],
+      ),
+    ),
+  );
+  // Six entries leave room for full-length notes and row labels without shrinking the type.
+  const noteSheets = Array.from({ length: Math.ceil(notes.length / 6) }, (_, i) => notes.slice(i * 6, (i + 1) * 6));
+  const totalSheets = sheets.length + noteSheets.length;
   const printedOn = new Date().toLocaleDateString("en-NZ", { day: "numeric", month: "short", year: "numeric" });
 
   return (
@@ -75,7 +86,7 @@ export default function PrintBlock({ block, orchardName }: Props) {
           ← Back to editor
         </a>
         <span className="muted">
-          {sheets.length} A4 {sheets.length === 1 ? "sheet" : "sheets"} · up to {BAYS_PER_SHEET} bays per row per sheet
+          {totalSheets} A4 {totalSheets === 1 ? "sheet" : "sheets"} · up to {BAYS_PER_SHEET} bays per row per sheet
         </span>
         <span className="spacer" />
         <span className="muted small">In the print dialog, choose “Save as PDF”.</span>
@@ -99,7 +110,7 @@ export default function PrintBlock({ block, orchardName }: Props) {
                 {rowRange} · Bays {sheet.firstBay + 1}–{sheet.lastBay}
               </text>
               <text className="sheet-sub" x={PAGE_W - MARGIN} y={MARGIN + 4} textAnchor="end">
-                Sheet {i + 1} of {sheets.length}
+                Sheet {i + 1} of {totalSheets}
               </text>
               <text className="sheet-sub" x={PAGE_W - MARGIN} y={MARGIN + 9} textAnchor="end">
                 Printed {printedOn}
@@ -148,6 +159,28 @@ export default function PrintBlock({ block, orchardName }: Props) {
           </section>
         );
       })}
+      {noteSheets.map((entries, i) => (
+        <section className="sheet notes-sheet" key={`notes-${i}`} aria-label={`Vine notes ${i + 1}`}>
+          <header className="notes-heading">
+            <h2>{orchardName} · {block.name}</h2>
+            <span>Sheet {sheets.length + i + 1} of {totalSheets}</span>
+          </header>
+          <div className="notes-heading">
+            <h3>Vine notes</h3>
+            <span>Printed {printedOn}</span>
+          </div>
+          <p>Vines are numbered from the top of each bay, including vines without notes.</p>
+          <table>
+            <colgroup><col style={{ width: "22%" }} /><col style={{ width: "9%" }} /><col style={{ width: "9%" }} /><col /></colgroup>
+            <thead><tr><th>Row</th><th>Bay</th><th>Vine</th><th>Note</th></tr></thead>
+            <tbody>
+              {entries.map((entry) => (
+                <tr key={entry.id}><td>{entry.row}</td><td>{entry.bay}</td><td>{entry.vine}</td><td>{entry.note}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      ))}
     </div>
   );
 }
@@ -179,7 +212,7 @@ function PrintSpan({ bay, x, y, w, h }: { bay: Bay; x: number; y: number; w: num
   );
 }
 
-function PrintVine({ vine, cx, cy, r }: { vine: Pick<Vine, "sex" | "status">; cx: number; cy: number; r: number }) {
+function PrintVine({ vine, cx, cy, r }: { vine: Pick<Vine, "sex" | "status"> & Partial<Pick<Vine, "note">>; cx: number; cy: number; r: number }) {
   const ring = r * 1.5;
   return (
     <g className={`sheet-vine ${vine.sex} status-${vine.status}`}>
@@ -200,6 +233,7 @@ function PrintVine({ vine, cx, cy, r }: { vine: Pick<Vine, "sex" | "status">; cx
           ?
         </text>
       )}
+      {vine.note?.trim() && <NoteBadge cx={cx} cy={cy} r={r} />}
     </g>
   );
 }
@@ -232,6 +266,8 @@ function PrintLegend({ y }: { y: number }) {
       <text x={x + 3.5} y={y}>
         Pole
       </text>
+      <NoteBadge cx={MARGIN} cy={y - 7} r={1.2} />
+      <text x={MARGIN + 5} y={y - 4.5}>Has note</text>
     </g>
   );
 }

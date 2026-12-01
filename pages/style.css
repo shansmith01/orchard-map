@@ -605,6 +605,47 @@ select {
   font-family: system-ui, "Segoe UI", Roboto, sans-serif;
 }
 
+.notes-sheet {
+  box-sizing: border-box;
+  padding: 10mm;
+  font-size: 10pt;
+  line-height: 1.4;
+}
+
+.notes-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8mm;
+}
+
+.notes-heading h2,
+.notes-heading h3 {
+  margin: 0 0 3mm;
+  font-size: 13pt;
+}
+
+.notes-heading span {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: 9pt;
+}
+
+.notes-sheet table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+
+.notes-sheet th,
+.notes-sheet td {
+  padding: 3mm 2mm;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
 .sheet-title {
   font-size: 4.5px;
   font-weight: 700;
