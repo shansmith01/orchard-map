@@ -165,7 +165,7 @@ function PrintCell({ number, x, y, w, h, alt }: { number: number; x: number; y: 
 
 // One row's posts and vines between two neighbouring posts; x is the row's line.
 function PrintSpan({ bay, x, y, w, h }: { bay: Bay; x: number; y: number; w: number; h: number }) {
-  const r = Math.min(1, w * 0.12, h * 0.16);
+  const r = Math.min(1.5, w * 0.18, h * 0.24);
   const pole = Math.min(0.7, h * 0.12);
   return (
     <g>
@@ -218,11 +218,11 @@ function PrintLegend({ y }: { y: number }) {
     <g className="sheet-legend">
       {items.map(([label, vine]) => {
         const cx = x;
-        x += 3.5 + label.length * 1.6 + 6; // rough width of 3 mm text
+        x += 4.5 + label.length * 1.6 + 6; // rough width of 3 mm text
         return (
           <g key={label}>
-            <PrintVine vine={vine} cx={cx} cy={y} r={1} />
-            <text x={cx + 3.5} y={y}>
+            <PrintVine vine={vine} cx={cx} cy={y} r={1.5} />
+            <text x={cx + 4.5} y={y}>
               {label}
             </text>
           </g>
