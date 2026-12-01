@@ -576,11 +576,18 @@ select {
   top: 0;
   z-index: 1;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   padding: 8px 12px;
   background: var(--panel);
   border-bottom: 1px solid var(--border);
+}
+
+.print-filters {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .print-empty {

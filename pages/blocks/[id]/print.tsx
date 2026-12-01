@@ -1,4 +1,5 @@
-import { pairSpans, type Bay, type Layout, type Row, type Vine } from "../../../lib/layout";
+import { useState } from "react";
+import { pairSpans, vineSexes, type Bay, type Layout, type Row, type Vine } from "../../../lib/layout";
 import { NoteBadge } from "../../../lib/NoteBadge";
 import type { Props } from "./print.server";
 import "../../style.css";
@@ -65,12 +66,20 @@ function paginate(layout: Layout) {
 }
 
 export default function PrintBlock({ block, orchardName }: Props) {
-  const layout = block.layout;
+  const [visible, setVisible] = useState({ female: true, male: true });
+  const filterLabel = visible.female && visible.male ? "All vines" : visible.female ? "Female vines only" : visible.male ? "Male vines only" : "No vines · map only";
+  const layout = {
+    ...block.layout,
+    rows: block.layout.rows.map((row) => ({
+      ...row,
+      bays: row.bays.map((bay) => ({ ...bay, vines: bay.vines.filter((vine) => visible[vine.sex]) })),
+    })),
+  };
   const { sheets, xScale, yScale } = paginate(layout);
-  const notes = layout.rows.flatMap((row, rowIndex) =>
+  const notes = block.layout.rows.flatMap((row, rowIndex) =>
     row.bays.flatMap((bay, bayIndex) =>
       [...bay.vines].sort((a, b) => a.y - b.y).flatMap((vine, vineIndex) =>
-        vine.note.trim() ? [{ id: vine.id, row: row.name || `Row ${rowIndex + 1}`, bay: bayIndex + 1, vine: vineIndex + 1, note: vine.note }] : [],
+        visible[vine.sex] && vine.note.trim() ? [{ id: vine.id, row: row.name || `Row ${rowIndex + 1}`, bay: bayIndex + 1, vine: vineIndex + 1, note: vine.note }] : [],
       ),
     ),
   );
@@ -85,6 +94,16 @@ export default function PrintBlock({ block, orchardName }: Props) {
         <a href={`/blocks/${block.id}`} className="back">
           ← Back to editor
         </a>
+        <div className="print-filters" role="group" aria-label="Show vines in PDF">
+          <span className="muted">Show</span>
+          {vineSexes.map((sex) => (
+            <button key={sex} className={`tool tool-${sex} vine-toggle`} aria-pressed={visible[sex]}
+              onClick={() => setVisible((current) => ({ ...current, [sex]: !current[sex] }))}>
+              <span className="tool-icon" aria-hidden="true" />
+              {sex === "female" ? "Females" : "Males"}
+            </button>
+          ))}
+        </div>
         <span className="muted">
           {totalSheets} A4 {totalSheets === 1 ? "sheet" : "sheets"} · up to {BAYS_PER_SHEET} bays per row per sheet
         </span>
@@ -154,7 +173,7 @@ export default function PrintBlock({ block, orchardName }: Props) {
                 );
               })()}
 
-              <PrintLegend y={PAGE_H - MARGIN - 3} />
+              <PrintLegend y={PAGE_H - MARGIN - 3} filterLabel={filterLabel} />
             </svg>
           </section>
         );
@@ -169,7 +188,7 @@ export default function PrintBlock({ block, orchardName }: Props) {
             <h3>Vine notes</h3>
             <span>Printed {printedOn}</span>
           </div>
-          <p>Vines are numbered from the top of each bay, including vines without notes.</p>
+          <p>{filterLabel}. Vines are numbered from the top of each bay, including hidden vines and vines without notes.</p>
           <table>
             <colgroup><col style={{ width: "22%" }} /><col style={{ width: "9%" }} /><col style={{ width: "9%" }} /><col /></colgroup>
             <thead><tr><th>Row</th><th>Bay</th><th>Vine</th><th>Note</th></tr></thead>
@@ -238,7 +257,7 @@ function PrintVine({ vine, cx, cy, r }: { vine: Pick<Vine, "sex" | "status"> & P
   );
 }
 
-function PrintLegend({ y }: { y: number }) {
+function PrintLegend({ y, filterLabel }: { y: number; filterLabel: string }) {
   const items: [string, Pick<Vine, "sex" | "status">][] = [
     ["Female", { sex: "female", status: "ok" }],
     ["Male", { sex: "male", status: "ok" }],
@@ -268,6 +287,7 @@ function PrintLegend({ y }: { y: number }) {
       </text>
       <NoteBadge cx={MARGIN} cy={y - 7} r={1.2} />
       <text x={MARGIN + 5} y={y - 4.5}>Has note</text>
+      <text x={PAGE_W - MARGIN} y={y - 4.5} textAnchor="end">{filterLabel}</text>
     </g>
   );
 }
