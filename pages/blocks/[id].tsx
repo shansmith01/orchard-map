@@ -11,6 +11,7 @@ import {
   rowAlignments,
   rowLength,
   setBayLength,
+  vineSexes,
   vineStatuses,
   type Bay,
   type BayGeometry,
@@ -335,6 +336,7 @@ function Canvas({
   pushHistory: () => void;
 }) {
   const svgRef = useRef<SVGSVGElement>(null);
+  const [faded, setFaded] = useState<Record<Vine["sex"], boolean>>({ female: false, male: false });
   const [rowPreview, setRowPreview] = useState<{ rowId: string; offsetM: number; guideY?: number; label?: string } | null>(null);
   const geo = useMemo(() => layoutGeometry(rowPreview ? {
     ...layout,
@@ -534,7 +536,7 @@ function Canvas({
         for (const v of g.bay.vines) {
           const vx = g.lineX;
           const vy = g.y + v.y * g.h;
-          if (vx >= xa && vx <= xb && vy >= ya && vy <= yb) ids.add(v.id);
+          if (!faded[v.sex] && vx >= xa && vx <= xb && vy >= ya && vy <= yb) ids.add(v.id);
         }
       onSelect(vineSelection(layout, [...ids]));
     }
@@ -556,7 +558,7 @@ function Canvas({
     <div className="canvas-wrap">
       <svg
         ref={svgRef}
-        className={`canvas tool-${tool}`}
+        className={`canvas tool-${tool} ${vineSexes.filter((sex) => faded[sex]).map((sex) => `fade-${sex}`).join(" ")}`}
         onPointerDown={(e) => startPan(e)}
         onPointerMove={onMove}
         onPointerUp={onUp}
@@ -741,6 +743,21 @@ function Canvas({
           </text>
         )}
       </svg>
+      <div className="vine-toggles" role="group" aria-label="Show vines">
+        <span className="muted">Show</span>
+        {vineSexes.map((sex) => (
+          <button
+            key={sex}
+            className={`tool tool-${sex} vine-toggle`}
+            aria-pressed={!faded[sex]}
+            title={faded[sex] ? `Show ${sex} vines` : `Fade ${sex} vines`}
+            onClick={() => setFaded((f) => ({ ...f, [sex]: !f[sex] }))}
+          >
+            <span className="tool-icon" aria-hidden="true" />
+            {sex === "female" ? "Females" : "Males"}
+          </button>
+        ))}
+      </div>
       <div className="zoom-controls">
         <button onClick={() => setView((v) => v && zoomAtCenter(v, 1.3, svgRef.current!))} aria-label="Zoom in">
           +

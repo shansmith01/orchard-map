@@ -700,3 +700,31 @@ select {
     break-after: page;
   }
 }
+
+/* "Show vines" toggles: a faded sex stays faintly visible for context but can't be clicked or box-selected. */
+.canvas.fade-female .vine.female,
+.canvas.fade-male .vine.male {
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+.vine-toggle[aria-pressed="false"] {
+  color: var(--muted);
+}
+
+.vine-toggle[aria-pressed="false"] .tool-icon {
+  opacity: 0.25;
+}
+
+.vine-toggles {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.vine-toggles button {
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+}
