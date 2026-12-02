@@ -346,7 +346,7 @@ function Canvas({
   const [view, setView] = useState<View | null>(null);
   const drag = useRef<
     | { kind: "pan"; startX: number; startY: number; view: View; moved: boolean; onClick?: () => void }
-    | { kind: "vine"; rowId: string; bayId: string; vineId: string; base: Layout; started: boolean }
+    | { kind: "vine"; vineIds: string[]; select: Selection; startClientY: number; startY: number; base: Layout; started: boolean }
     | { kind: "row"; row: Row; startY: number; scale: number; offsetM: number }
     | { kind: "box"; x0: number; y0: number }
     | null
@@ -459,8 +459,20 @@ function Canvas({
       return;
     }
     svgRef.current!.setPointerCapture(e.pointerId);
-    onSelect({ kind: "vine", rowId: row.id, bayId: bay.id, vineId: vine.id });
-    drag.current = { kind: "vine", rowId: row.id, bayId: bay.id, vineId: vine.id, base: layout, started: false };
+    // Pressing a vine that is part of a multi-selection drags the whole selection; a click
+    // without dragging narrows the selection to that vine.
+    const single: Selection = { kind: "vine", rowId: row.id, bayId: bay.id, vineId: vine.id };
+    const group = selection?.kind === "vines" && selection.vineIds.includes(vine.id) ? selection.vineIds : null;
+    if (!group) onSelect(single);
+    drag.current = {
+      kind: "vine",
+      vineIds: group ?? [vine.id],
+      select: single,
+      startClientY: e.clientY,
+      startY: toWorld(e.clientX, e.clientY).y,
+      base: layout,
+      started: false,
+    };
   };
 
   const onMove = (e: ReactPointerEvent) => {
@@ -509,13 +521,19 @@ function Canvas({
       setRowPreview({ rowId: d.row.id, offsetM: d.offsetM, ...best });
     } else {
       if (!d.started) {
+        if (Math.abs(e.clientY - d.startClientY) < 4) return;
         pushHistory();
         d.started = true;
       }
-      // Vines stay inside their bay; dragging is clamped to its edges.
-      const pos = bayFraction(d.rowId, d.bayId, e.clientX, e.clientY);
+      // Every dragged vine moves the same distance and stays inside its own bay, so the
+      // group stops as a whole when one of them reaches a bay edge.
+      const ids = new Set(d.vineIds);
       const next = structuredClone(d.base);
-      Object.assign(find(next, d.rowId, d.bayId, d.vineId).vine!, pos);
+      const moving: { vine: Vine; h: number }[] = [];
+      for (const g of layoutGeometry(next).spans) for (const v of g.bay.vines) if (ids.has(v.id)) moving.push({ vine: v, h: g.h });
+      let dy = toWorld(e.clientX, e.clientY).y - d.startY;
+      for (const { vine, h } of moving) dy = Math.min((1 - vine.y) * h, Math.max(-vine.y * h, dy));
+      for (const m of moving) m.vine.y = Math.round(Math.min(1, Math.max(0, m.vine.y + dy / m.h)) * 1000) / 1000;
       setLayout(next);
     }
   };
@@ -527,6 +545,7 @@ function Canvas({
       edit((next) => { find(next, d.row.id).row!.offsetM = d.offsetM; });
     }
     setRowPreview(null);
+    if (d?.kind === "vine" && !d.started) onSelect(d.select);
     if (d?.kind === "pan" && !d.moved) (d.onClick ?? (() => onSelect(null)))();
     if (d?.kind === "box" && box) {
       // Add every vine inside the box to the current selection.
@@ -1033,6 +1052,7 @@ function MultiVineInspector({
           ))}
         </select>
       </label>
+      <p className="muted small">Drag any selected vine to move them all up or down.</p>
       <div className="actions">
         <button onClick={() => onSelect(null)}>Clear selection</button>
         <button className="danger" onClick={onDelete}>
