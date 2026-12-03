@@ -75,3 +75,23 @@ test("a block without notes has no notes sheets", () => {
   assert.doesNotMatch(html, /class="sheet notes-sheet"/);
   assert.match(html, /Sheet 1 of 1/);
 });
+
+test("map sheets summarise row spacing, bay lengths, vine totals and average density", () => {
+  const vine = (id: string, sex: Vine["sex"]): Vine => ({ id, sex, status: "ok", y: 0.5, note: "" });
+  const row = (id: string, vines: Vine[]) => ({
+    id,
+    name: "",
+    offsetM: 0,
+    bays: [
+      { id: `${id}a`, lengthM: 50, vines },
+      { id: `${id}b`, lengthM: 30, vines: [] },
+    ],
+  });
+  // Two bays 5 m wide: 5 × 50 + 5 × 30 = 400 m² = 0.04 ha, holding 5 vines = 125 vines/ha.
+  const html = render({
+    rowSpacingM: 5,
+    rows: [row("r1", [vine("a", "female"), vine("b", "female"), vine("c", "male")]), row("r2", [vine("d", "female"), vine("e", "male")])],
+  });
+  assert.match(html, /Row spacing 5 m · Bay length 30–50 m · 0\.04 ha/);
+  assert.match(html, /3 female · 2 male · avg 125 vines\/ha/);
+});

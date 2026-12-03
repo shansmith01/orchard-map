@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { pairSpans, vineSexes, type Bay, type Layout, type Row, type Vine } from "../../../lib/layout";
+import { layoutStats, pairSpans, vineSexes, type Bay, type Layout, type Row, type Vine } from "../../../lib/layout";
 import { NoteBadge } from "../../../lib/NoteBadge";
 import type { Props } from "./print.server";
 import "../../style.css";
@@ -10,7 +10,7 @@ import "../../style.css";
 const PAGE_W = 210;
 const PAGE_H = 297;
 const MARGIN = 10;
-const HEADER_H = 12;
+const HEADER_H = 17;
 const LABEL_H = 6; // row names above the columns
 const FOOTER_H = 10; // legend
 const MAP_TOP = MARGIN + HEADER_H + LABEL_H;
@@ -86,6 +86,16 @@ export default function PrintBlock({ block, orchardName }: Props) {
   // Six entries leave room for full-length notes and row labels without shrinking the type.
   const noteSheets = Array.from({ length: Math.ceil(notes.length / 6) }, (_, i) => notes.slice(i * 6, (i + 1) * 6));
   const totalSheets = sheets.length + noteSheets.length;
+  // Block totals, whatever the vine filter shows. Density spreads every vine over the canopy area.
+  const stats = layoutStats(block.layout);
+  const bayLengths = block.layout.rows.flatMap((row) => row.bays.map((bay) => bay.lengthM));
+  const metres = (m: number) => `${+m.toFixed(2)} m`;
+  const bayLength = bayLengths.length === 0 ? "–" : Math.min(...bayLengths) === Math.max(...bayLengths)
+    ? metres(bayLengths[0]) : `${+Math.min(...bayLengths).toFixed(2)}–${metres(Math.max(...bayLengths))}`;
+  const count = (n: number) => n.toLocaleString("en-NZ", { maximumFractionDigits: 0 });
+  const spacingLine = `Row spacing ${metres(block.layout.rowSpacingM)} · Bay length ${bayLength} · ${(stats.areaM2 / 10000).toFixed(2)} ha`;
+  const totalsLine = `${count(stats.female)} female · ${count(stats.male)} male` +
+    (stats.areaM2 > 0 ? ` · avg ${count((stats.female + stats.male) / (stats.areaM2 / 10000))} vines/ha` : "");
   const printedOn = new Date().toLocaleDateString("en-NZ", { day: "numeric", month: "short", year: "numeric" });
 
   return (
@@ -133,6 +143,12 @@ export default function PrintBlock({ block, orchardName }: Props) {
               </text>
               <text className="sheet-sub" x={PAGE_W - MARGIN} y={MARGIN + 9} textAnchor="end">
                 Printed {printedOn}
+              </text>
+              <text className="sheet-sub" x={MARGIN} y={MARGIN + 14}>
+                {spacingLine}
+              </text>
+              <text className="sheet-sub" x={PAGE_W - MARGIN} y={MARGIN + 14} textAnchor="end">
+                {totalsLine}
               </text>
 
               {(() => {
