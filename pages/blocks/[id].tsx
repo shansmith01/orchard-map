@@ -976,6 +976,17 @@ function Inspector({
           Add bay at top
         </button>
         <button onClick={() => setRow((r) => r.bays.push(makeBay(last?.lengthM ?? 6, 2)))}>Add bay at bottom</button>
+        <button
+          disabled={row.bays.length === 0}
+          onClick={() =>
+            setRow((r) => {
+              // The remaining bays keep their positions on the map.
+              r.offsetM = Math.min(1000, r.offsetM + r.bays.shift()!.lengthM);
+            })
+          }
+        >
+          Remove top bay
+        </button>
         <button disabled={row.bays.length === 0} onClick={() => setRow((r) => r.bays.pop())}>
           Remove last bay
         </button>
